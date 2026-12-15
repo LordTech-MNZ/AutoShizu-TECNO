@@ -1,5 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 <queries><package android:name="moe.shizuku.privileged.api"/><package android:name="ru.zdevs.zarchiver"/></queries>
-<application android:label="AutoShizu TECNO" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false">
+<uses-permission android:name="moe.shizuku.manager.permission.API_V23"/>
+<application android:icon="@drawable/ic_anime" android:label="AutoShizu TECNO" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false">
+<provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="org.autoshizu.tecno.shizuku" android:multiprocess="false" android:enabled="true" android:exported="true" android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"/>
 <activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
 </application></manifest>
