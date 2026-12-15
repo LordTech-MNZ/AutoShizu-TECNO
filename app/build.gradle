@@ -1,0 +1,5 @@
+plugins { id 'com.android.application' }
+android { namespace 'org.autoshizu.tecno'; compileSdk 35
+ defaultConfig { applicationId 'org.autoshizu.tecno'; minSdk 30; targetSdk 32; versionCode 1; versionName '0.1.0-alpha' }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
