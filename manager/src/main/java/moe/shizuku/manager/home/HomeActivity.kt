@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import moe.shizuku.manager.automation.AutoStart
+import moe.shizuku.manager.automation.AutoStartService
 import moe.shizuku.manager.utils.UserHandleCompat
 import android.os.Process
 import android.text.method.LinkMovementMethod
@@ -37,10 +38,6 @@ import rikka.shizuku.Shizuku
 
 abstract class HomeActivity : AppBarActivity() {
 
-    private var manualStop = false
-    private var resumed = false
-    private var lastAttempt = 0L
-
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
         checkServerStatus()
         appsModel.load()
@@ -48,7 +45,7 @@ abstract class HomeActivity : AppBarActivity() {
 
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
         checkServerStatus()
-        if (resumed && !manualStop) tryAutoStart()
+        if (AutoStart.enabled && AutoStart.paired) ensureMonitor()
     }
 
     private val homeModel by viewModels { HomeViewModel() }
@@ -82,45 +79,37 @@ abstract class HomeActivity : AppBarActivity() {
 
         Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
         Shizuku.addBinderDeadListener(binderDeadListener)
+        lifecycleScope.launch {
+            AutoStart.status.collect { adapter.updateData() }
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        resumed = true
         checkServerStatus()
-        tryAutoStart()
+        adapter.updateData()
+        invalidateOptionsMenu()
+        ensureMonitor()
     }
 
-    override fun onPause() {
-        resumed = false
-        super.onPause()
-    }
-
-    private fun tryAutoStart(force: Boolean = false) {
+    private fun ensureMonitor(port: Int = 0) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || UserHandleCompat.myUserId() != 0 ||
-            !AutoStart.enabled || !AutoStart.paired || Shizuku.pingBinder() || AutoStart.isBusy || manualStop) return
-        if (ShizukuSettings.getLastLaunchMode() == ShizukuSettings.LaunchMethod.ROOT) return
-        val now = android.os.SystemClock.elapsedRealtime()
-        if (!force && lastAttempt != 0L && now - lastAttempt < 15000) return
-        lastAttempt = now
-        lifecycleScope.launch {
-            if (!AutoStart.wirelessEnabled(this@HomeActivity)) {
-                Toast.makeText(this@HomeActivity, R.string.auto_wifi_off, Toast.LENGTH_LONG).show()
-                return@launch
+            !AutoStart.enabled || !AutoStart.paired) return
+        if (ShizukuSettings.getLastLaunchMode() == ShizukuSettings.LaunchMethod.ROOT && port == 0) return
+        if (!AutoStartService.request(this, port)) {
+            lifecycleScope.launch {
+                AutoStart.start(this@HomeActivity, port)
+                checkServerStatus()
             }
-            val result = AutoStart.start(this@HomeActivity)
-            if (!resumed || isFinishing) return@launch
-            checkServerStatus()
-            val message = when (result) {
-                AutoStart.Result.ACTIVE -> R.string.auto_active
-                AutoStart.Result.AUTH_FAILED -> R.string.adb_pair_required
-                AutoStart.Result.SERVER_TIMEOUT -> R.string.auto_server_timeout
-                AutoStart.Result.NO_PORT -> R.string.auto_no_port
-                AutoStart.Result.ERROR -> R.string.auto_failed
-                else -> return@launch
-            }
-            Toast.makeText(this@HomeActivity, message, Toast.LENGTH_LONG).show()
         }
+    }
+
+    fun connectAutomatically(port: Int = 0) {
+        AutoStart.setEnabled(true)
+        ShizukuSettings.setLastLaunchMode(ShizukuSettings.LaunchMethod.ADB)
+        invalidateOptionsMenu()
+        ensureMonitor(port)
+        adapter.updateData()
     }
 
     private fun checkServerStatus() {
@@ -144,8 +133,8 @@ abstract class HomeActivity : AppBarActivity() {
             R.id.action_auto -> {
                 AutoStart.setEnabled(!AutoStart.enabled)
                 item.isChecked = AutoStart.enabled
-                manualStop = false
-                if (AutoStart.enabled) tryAutoStart(force = true)
+                if (AutoStart.enabled) ensureMonitor() else AutoStartService.stop(this)
+                adapter.updateData()
                 true
             }
             R.id.action_battery -> {
@@ -182,8 +171,8 @@ abstract class HomeActivity : AppBarActivity() {
                     .setMessage(R.string.dialog_stop_message)
                     .setPositiveButton(android.R.string.ok) { _: DialogInterface?, _: Int ->
                         try {
-                            manualStop = true
                             AutoStart.setEnabled(false)
+                            AutoStartService.stop(this)
                             invalidateOptionsMenu()
                             Shizuku.exit()
                         } catch (e: Throwable) {

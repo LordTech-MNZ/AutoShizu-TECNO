@@ -38,7 +38,7 @@ import javax.net.ssl.X509ExtendedTrustManager
 
 private const val TAG = "AdbKey"
 
-class AdbKey(private val adbKeyStore: AdbKeyStore, name: String) {
+class AdbKey(private val adbKeyStore: AdbKeyStore, name: String, private val requireExisting: Boolean = false) {
 
     companion object {
 
@@ -158,6 +158,7 @@ class AdbKey(private val adbKeyStore: AdbKeyStore, name: String) {
             }
         }
         if (privateKey == null) {
+            if (requireExisting) throw AdbKeyException(IllegalStateException("Saved ADB key unavailable"))
             val keyPairGenerator = KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_RSA)
             keyPairGenerator.initialize(RSAKeyGenParameterSpec(2048, RSAKeyGenParameterSpec.F4))
             val keyPair = keyPairGenerator.generateKeyPair()
@@ -268,7 +269,7 @@ class PreferenceAdbKeyStore(private val preference: SharedPreferences) : AdbKeyS
     private val preferenceKey = "adbkey"
 
     override fun put(bytes: ByteArray) {
-        preference.edit { putString(preferenceKey, String(Base64.encode(bytes, Base64.NO_WRAP))) }
+        preference.edit(commit = true) { putString(preferenceKey, String(Base64.encode(bytes, Base64.NO_WRAP))) }
     }
 
     override fun get(): ByteArray? {

@@ -27,7 +27,7 @@ import javax.net.ssl.SSLSocket
 
 private const val TAG = "AdbClient"
 
-class AdbClient(private val host: String, private val port: Int, private val key: AdbKey, private val connectTimeout: Int = 5000, private val readTimeout: Int = 15000) : Closeable {
+class AdbClient(private val host: String, private val port: Int, private val key: AdbKey, private val connectTimeout: Int = 5000, private val readTimeout: Int = 15000, private val requireTls: Boolean = false) : Closeable {
 
     private lateinit var socket: Socket
     private lateinit var plainInputStream: DataInputStream
@@ -70,6 +70,8 @@ class AdbClient(private val host: String, private val port: Int, private val key
             useTls = true
 
             message = read()
+        } else if (requireTls) {
+            throw AdbException("Expected local wireless ADB TLS service")
         } else if (message.command == A_AUTH) {
             if (message.command != A_AUTH || message.arg0 != ADB_AUTH_TOKEN) error("not A_AUTH ADB_AUTH_TOKEN")
             write(A_AUTH, ADB_AUTH_SIGNATURE, 0, key.sign(message.data))
@@ -81,6 +83,7 @@ class AdbClient(private val host: String, private val port: Int, private val key
             }
         }
 
+        if (message.command == A_AUTH && requireTls) throw AdbAuthorizationException()
         if (message.command != A_CNXN) error("not A_CNXN")
     }
 

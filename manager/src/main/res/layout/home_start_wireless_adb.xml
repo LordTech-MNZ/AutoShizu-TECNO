@@ -21,6 +21,7 @@
             android:src="@drawable/ic_wadb_24" />
 
         <TextView
+            android:id="@+id/auto_title"
             style="@style/CardTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -40,21 +41,31 @@
         tools:text="@string/home_adb_description" />
 
     <com.google.android.material.button.MaterialButton
+        android:id="@android:id/button1"
+        style="@style/CardButton"
+        android:text="@string/auto_connect"
+        app:icon="@drawable/ic_server_start_24dp" />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@android:id/button3"
         style="@style/CardButton"
-        android:text="@string/home_wireless_adb_view_guide_button"
-        app:icon="@drawable/ic_outline_open_in_new_24" />
+        android:text="@string/auto_manual_port"
+        app:icon="@drawable/ic_baseline_link_24" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@android:id/button2"
         style="@style/CardButton"
-        android:text="@string/adb_pairing"
+        android:text="@string/auto_repair"
         app:icon="@drawable/ic_baseline_link_24" />
 
     <com.google.android.material.button.MaterialButton
-        android:id="@android:id/button1"
+        android:id="@+id/debugging_button"
         style="@style/CardButton"
-        android:text="@string/home_root_button_start"
-        app:icon="@drawable/ic_server_start_24dp" />
+        android:text="@string/development_settings" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/battery_button"
+        style="@style/CardButton"
+        android:text="@string/auto_battery" />
 
 </LinearLayout>

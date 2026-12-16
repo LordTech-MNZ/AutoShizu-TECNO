@@ -1,10 +1,28 @@
 <resources>
-    <string name="auto_start_title">Auto-start when opened</string>
+    <string name="auto_start_title">Automatic connection</string>
     <string name="auto_battery">HiOS battery settings</string>
-    <string name="auto_wifi_off">Enable wireless debugging in Android settings. AutoShizu never enables it without you.</string>
+    <string name="auto_wifi_off">Wireless debugging is disabled. Enable it in Android settings; AutoShizu will reconnect.</string>
     <string name="auto_active">AutoShizu server active</string>
-    <string name="auto_server_timeout">Server did not respond. Check HiOS battery restrictions and try again.</string>
-    <string name="auto_no_port">No local wireless ADB port found. Check Wi-Fi and wireless debugging.</string>
-    <string name="auto_failed">Could not start the authorized connection. Use the manual start for details.</string>
-    <string name="auto_busy">Automatic start in progress</string>
+    <string name="auto_server_timeout">ADB authenticated, but the server did not respond. Check HiOS battery restrictions.</string>
+    <string name="auto_no_port">Local ADB port not found. Pairing is still saved; retrying automatically. If discovery remains unavailable, enter the connection port from Android settings.</string>
+    <string name="auto_failed">The local ADB connection failed. The saved key is unchanged; retrying automatically.</string>
+    <string name="auto_busy">Connecting to authorized local ADB…</string>
+    <string name="auto_ready">Pairing saved. Ready to reconnect automatically.</string>
+    <string name="auto_pair_once">Authorize AutoShizu once with Android. Subsequent connections reuse your saved key.</string>
+    <string name="auto_searching">Searching for the current local wireless debugging port…</string>
+    <string name="auto_disabled">Automatic reconnection is paused.</string>
+    <string name="auto_auth_failed">ADB rejected the saved authorization. Check the paired devices list and re-pair only if necessary.</string>
+    <string name="auto_key_unavailable">The saved key is inaccessible. Pair again to authorize a new key.</string>
+    <string name="auto_pause">Pause automatic reconnection</string>
+    <string name="auto_card_title">AutoShizu automatic connection</string>
+    <string name="auto_saved_pair">Saved pairing: no new code is needed while Android accepts this key.</string>
+    <string name="auto_battery_warning">HiOS may stop background connections. Set AutoShizu battery use to unrestricted and allow auto-start.</string>
+    <string name="auto_connected">Connected</string>
+    <string name="auto_resume">Resume automation</string>
+    <string name="auto_pair_button">Authorize once and connect</string>
+    <string name="auto_connect">Connect automatically</string>
+    <string name="auto_manual_port">Connection port (fallback)</string>
+    <string name="auto_manual_description">In Android wireless debugging settings, enter only the number after the colon next to IP address &amp; port. Do not enter the pairing code or pairing port. A working connection port is remembered.</string>
+    <string name="auto_repair">Re-pair if needed</string>
+    <string name="auto_repair_confirm">Only re-pair if Android has forgotten AutoShizu or rejected the saved key. A missing port is not a reason to re-pair. Continue?</string>
 </resources>

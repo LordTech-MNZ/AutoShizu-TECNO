@@ -27,7 +27,7 @@ subprojects {
 apply from: 'api/manifest.gradle'
 def gitCommitId = 'git rev-parse --short HEAD'.execute([], project.rootDir).text.trim()
 def gitCommitCount = Integer.parseInt('git rev-list --count HEAD'.execute([], project.rootDir).text.trim())
-def baseVersionName = "0.2.0-fork-alpha"
+def baseVersionName = "0.3.0-fork-alpha"
 ext {
     versionCode = 20000 + gitCommitCount
     versionName = "${baseVersionName}.r${gitCommitCount}.${gitCommitId}"

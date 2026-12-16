@@ -1,10 +1,28 @@
 <resources>
-    <string name="auto_start_title">Inicio automático al abrir</string>
+    <string name="auto_start_title">Conexión automática</string>
     <string name="auto_battery">Ajustes de batería HiOS</string>
-    <string name="auto_wifi_off">Activa la depuración inalámbrica en los ajustes de Android.</string>
+    <string name="auto_wifi_off">Depuración inalámbrica desactivada. Actívala en Android; AutoShizu se reconectará.</string>
     <string name="auto_active">Servidor AutoShizu activo</string>
-    <string name="auto_server_timeout">El servidor no respondió. Comprueba las restricciones de batería de HiOS.</string>
-    <string name="auto_no_port">No se detectó el puerto ADB local. Revisa el Wi-Fi y la depuración inalámbrica.</string>
-    <string name="auto_failed">No se pudo iniciar la conexión autorizada. Usa Inicio manual para ver el registro.</string>
-    <string name="auto_busy">Inicio automático en curso</string>
+    <string name="auto_server_timeout">ADB autorizado, pero el servidor no respondió. Comprueba las restricciones de batería de HiOS.</string>
+    <string name="auto_no_port">No se encontró el puerto ADB local. La vinculación sigue guardada; se reintentará automáticamente. Si persiste, usa el puerto de conexión de Android.</string>
+    <string name="auto_failed">Falló la conexión ADB local. La clave guardada no cambió; se reintentará automáticamente.</string>
+    <string name="auto_busy">Conectando con ADB local autorizado…</string>
+    <string name="auto_ready">Vinculación guardada. Listo para reconectar automáticamente.</string>
+    <string name="auto_pair_once">Autoriza AutoShizu una sola vez en Android. Las siguientes conexiones reutilizan tu clave guardada.</string>
+    <string name="auto_searching">Buscando el puerto actual de depuración inalámbrica local…</string>
+    <string name="auto_disabled">Reconexión automática en pausa.</string>
+    <string name="auto_auth_failed">ADB rechazó la autorización guardada. Revisa los dispositivos vinculados y vuelve a vincular solo si es necesario.</string>
+    <string name="auto_key_unavailable">No se puede leer la clave guardada. Vuelve a vincular para autorizar una nueva clave.</string>
+    <string name="auto_pause">Pausar reconexión automática</string>
+    <string name="auto_card_title">Conexión automática AutoShizu</string>
+    <string name="auto_saved_pair">Vinculación guardada: no necesitas otro código mientras Android acepte esta clave.</string>
+    <string name="auto_battery_warning">HiOS puede detener las conexiones en segundo plano. Permite el inicio automático y selecciona Sin restricciones en la batería de AutoShizu.</string>
+    <string name="auto_connected">Conectado</string>
+    <string name="auto_resume">Reanudar automatización</string>
+    <string name="auto_pair_button">Autorizar una vez y conectar</string>
+    <string name="auto_connect">Conectar automáticamente</string>
+    <string name="auto_manual_port">Puerto de conexión (respaldo)</string>
+    <string name="auto_manual_description">En Depuración inalámbrica de Android, introduce únicamente el número después de los dos puntos junto a la dirección IP y puerto. No introduzcas el código ni el puerto de emparejamiento. Se guardará el puerto si conecta.</string>
+    <string name="auto_repair">Volver a vincular si es necesario</string>
+    <string name="auto_repair_confirm">Vuelve a vincular solo si Android olvidó AutoShizu o rechazó la clave. No encontrar el puerto no significa que debas vincular de nuevo. ¿Continuar?</string>
 </resources>

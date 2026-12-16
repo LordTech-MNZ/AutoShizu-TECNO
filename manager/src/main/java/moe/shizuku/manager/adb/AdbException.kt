@@ -14,3 +14,5 @@ open class AdbException : Exception {
 class AdbInvalidPairingCodeException : AdbException()
 
 class AdbKeyException(cause: Throwable) : AdbException(cause)
+
+class AdbAuthorizationException : AdbException("Wireless ADB rejected authorization")

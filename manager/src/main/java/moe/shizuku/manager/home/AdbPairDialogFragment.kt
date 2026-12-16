@@ -25,6 +25,7 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
+import moe.shizuku.manager.automation.AutoStart
 import moe.shizuku.manager.adb.*
 import moe.shizuku.manager.databinding.AdbPairDialogBinding
 import rikka.lifecycle.viewModels
@@ -157,7 +158,7 @@ class AdbPairDialogFragment : DialogFragment() {
 }
 
 @SuppressLint("NewApi")
-private class ViewModel(context: Context) : androidx.lifecycle.ViewModel() {
+private class ViewModel(private val context: Context) : androidx.lifecycle.ViewModel() {
 
     private val _result = MutableLiveData<Throwable?>()
     val result = _result as LiveData<Throwable?>
@@ -185,16 +186,13 @@ private class ViewModel(context: Context) : androidx.lifecycle.ViewModel() {
                 return@launch
             }
 
-            AdbPairingClient(host, port, password, key).runCatching {
-                start()
-            }.onFailure {
-                _result.postValue(it)
-                it.printStackTrace()
-            }.onSuccess {
-                if (it) {
-                    ShizukuSettings.getPreferences().edit().putBoolean("auto_pair_ok", true).apply()
-                    _result.postValue(null)
-                }
+            val result = runCatching { AdbPairingClient(host, port, password, key).use { it.start() } }
+            if (result.getOrDefault(false)) {
+                adbMdns.stop()
+                _result.postValue(null)
+                AutoStart.afterPairing(context.applicationContext)
+            } else {
+                _result.postValue(result.exceptionOrNull() ?: AdbInvalidPairingCodeException())
             }
         }
     }

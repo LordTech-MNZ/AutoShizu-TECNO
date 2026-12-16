@@ -14,6 +14,8 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
+import moe.shizuku.manager.MainActivity
+import moe.shizuku.manager.automation.AutoStart
 import rikka.core.ktx.unsafeLazy
 import java.net.ConnectException
 
@@ -115,7 +117,7 @@ class AdbPairingService : Service() {
                 }
             }
         }
-        return START_REDELIVER_INTENT
+        return START_NOT_STICKY
     }
 
     private fun startSearch() {
@@ -147,36 +149,29 @@ class AdbPairingService : Service() {
             val key = try {
                 AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "autoshizu")
             } catch (e: Throwable) {
-                e.printStackTrace()
+                handleResult(false, AdbKeyException(e))
                 return@launch
             }
 
-            AdbPairingClient(host, port, code, key).runCatching {
-                start()
-            }.onFailure {
-                handleResult(false, it)
-            }.onSuccess {
-                handleResult(it, null)
-            }
+            val result = runCatching { AdbPairingClient(host, port, code, key).use { it.start() } }
+            handleResult(result.getOrDefault(false), result.exceptionOrNull())
         }
 
         return workingNotification
     }
 
-    private fun handleResult(success: Boolean, exception: Throwable?) {
-        stopForeground(STOP_FOREGROUND_REMOVE)
+    private suspend fun handleResult(success: Boolean, exception: Throwable?) {
 
         val title: String
         val text: String?
 
         if (success) {
-            ShizukuSettings.getPreferences().edit().putBoolean("auto_pair_ok", true).apply()
             Log.i(tag, "Pair succeed")
-
-            title = getString(R.string.notification_adb_pairing_succeed_title)
-            text = getString(R.string.notification_adb_pairing_succeed_text)
-
             stopSearch()
+            getSystemService(NotificationManager::class.java).notify(notificationId, workingNotification)
+            val autoResult = AutoStart.afterPairing(this)
+            title = getString(R.string.notification_adb_pairing_succeed_title)
+            text = getString(AutoStart.statusLabel(autoResult))
         } else {
             title = getString(R.string.notification_adb_pairing_failed_title)
 
@@ -202,9 +197,14 @@ class AdbPairingService : Service() {
             }
         }
 
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        val open = PendingIntent.getActivity(this, 4, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         getSystemService(NotificationManager::class.java).notify(
             notificationId,
             Notification.Builder(this, notificationChannel)
+                .setContentIntent(open)
+                .setAutoCancel(true)
                 .setColor(getColor(R.color.notification))
                 .setSmallIcon(R.drawable.ic_system_icon)
                 .setContentTitle(title)
