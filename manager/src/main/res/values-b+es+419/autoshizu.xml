@@ -1,0 +1,10 @@
+<resources>
+    <string name="auto_start_title">Inicio automático al abrir</string>
+    <string name="auto_battery">Ajustes de batería HiOS</string>
+    <string name="auto_wifi_off">Activa la depuración inalámbrica en los ajustes de Android.</string>
+    <string name="auto_active">Servidor AutoShizu activo</string>
+    <string name="auto_server_timeout">El servidor no respondió. Comprueba las restricciones de batería de HiOS.</string>
+    <string name="auto_no_port">No se detectó el puerto ADB local. Revisa el Wi-Fi y la depuración inalámbrica.</string>
+    <string name="auto_failed">No se pudo iniciar la conexión autorizada. Usa Inicio manual para ver el registro.</string>
+    <string name="auto_busy">Inicio automático en curso</string>
+</resources>

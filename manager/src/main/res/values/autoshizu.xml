@@ -1,0 +1,10 @@
+<resources>
+    <string name="auto_start_title">Auto-start when opened</string>
+    <string name="auto_battery">HiOS battery settings</string>
+    <string name="auto_wifi_off">Enable wireless debugging in Android settings. AutoShizu never enables it without you.</string>
+    <string name="auto_active">AutoShizu server active</string>
+    <string name="auto_server_timeout">Server did not respond. Check HiOS battery restrictions and try again.</string>
+    <string name="auto_no_port">No local wireless ADB port found. Check Wi-Fi and wireless debugging.</string>
+    <string name="auto_failed">Could not start the authorized connection. Use the manual start for details.</string>
+    <string name="auto_busy">Automatic start in progress</string>
+</resources>
